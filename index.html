@@ -1,0 +1,47 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat with Qwan 3.67</title>
+<style>
+    body { font: 16px system-ui; max-width: 760px; margin: auto; background: black; color: white; }
+    h1 { text-align: center; }
+    #log { height: 65vh; overflow: auto; border: 1px solid #fff3; padding: 1rem; background: #100f0f; }
+    .msg { white-space: pre-wrap; overflow-wrap: anywhere; color: #FC63F9; }
+    .user { color: #2EA1F7; } .assistant { color: #FC2713; }
+    .user::before { content: "You: "; } .assistant::before { content: "AI: "; }
+    form { display: flex; gap: .5rem; margin-top: 1rem; }
+    input { flex: 1; padding: .7rem; }
+</style>
+<h1>Qwan 3.67</h1>
+<div id="log" aria-live="polite"><!--messages--></div>
+<form id="form">
+    <input id="text" autocomplete="off" placeholder="Hi! What is your plan for today?" required>
+    <button>Send</button>
+</form>
+<script>
+    const log = document.getElementById("log"), text = document.getElementById("text"), id = location.pathname.slice(1);
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws${id ? "?id=" + id : ""}`);
+    let pending = null;
+    function add(role, what) {
+        const el = Object.assign(document.createElement("div"), { className: `msg ${role}`, textContent: what });
+        log.append(el);
+        log.scrollTop = log.scrollHeight;
+    }
+    log.scrollTop = log.scrollHeight;
+    ws.onopen = () => add("system", "AI server connected.")
+    ws.onclose = () => add("system", "Disconnected. Reload the page.");
+    ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.error) { text.value = pending.textContent; pending.remove(); add("system", data.error); }
+        else if (data.event === "mcp_status") add("system", data.connected ? "MCP server connected." : "MCP server disconnected.");
+        else if (!id) return location.assign("/" + data.id);
+        else add("assistant", data.answer);
+        pending = null;
+    };
+    document.getElementById("form").onsubmit = e => {
+        e.preventDefault();
+        if (pending || ws.readyState !== WebSocket.OPEN || !text.value.trim()) return;
+        pending = add("user", text.value);
+        ws.send(text.value);
+        text.value = "";
+    };
+</script>
