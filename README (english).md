@@ -1,3 +1,5 @@
+You are reading the english version. Click ![here](./README.md) to change to russian.
+
 # Qwan 3.67
 
 A web-based chat application with a FastAPI backend, vanilla JavaScript, and an HTTP server (referred to as MCP in this project) for managing local Markdown files. The model can browse, read, and create these files directly during a conversation.
