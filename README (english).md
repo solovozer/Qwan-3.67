@@ -1,4 +1,4 @@
-You are reading the english version. Click ![here](./README.md) to change to russian.
+You are reading the english version. Click [here](./README.md) to change to russian.
 
 # Qwan 3.67
 
